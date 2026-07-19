@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="taskManagerApp">
+<head>
+    <meta charset="UTF-8">
+    <title>Task Manager</title>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, Segoe UI, Roboto, sans-serif;
+            max-width: 480px;
+            margin: 40px auto;
+            color: #222;
+        }
+        .task-form {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .task-form input[type="text"] {
+            flex: 1;
+            padding: 8px;
+            font-size: 14px;
+        }
+        .task-form button {
+            padding: 8px 14px;
+        }
+        .filters {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .filters button {
+            padding: 4px 10px;
+            border: 1px solid #ccc;
+            background: #f5f5f5;
+            cursor: pointer;
+        }
+        .filters button.active {
+            background: #333;
+            color: #fff;
+            border-color: #333;
+        }
+        ul.task-list {
+            list-style: none;
+            padding: 0;
+        }
+        ul.task-list li {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .task-title.completed {
+            text-decoration: line-through;
+            color: #999;
+        }
+        .remove-btn {
+            margin-left: auto;
+            background: none;
+            border: none;
+            color: #c0392b;
+            cursor: pointer;
+        }
+        .error-text {
+            color: #c0392b;
+            font-size: 12px;
+            margin: -8px 0 12px;
+        }
+        .empty-state {
+            color: #888;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <div ng-controller="TaskListController as vm">
+
+        <h1>Task Manager</h1>
+
+        <!-- Add task form -->
+        <form class="task-form" name="taskForm" ng-submit="vm.addTask()" novalidate>
+            <input
+                type="text"
+                name="title"
+                ng-model="vm.newTaskTitle"
+                placeholder="What needs to be done?"
+                required
+                ng-minlength="1">
+            <button type="submit" ng-disabled="taskForm.title.$invalid">
+                Add
+            </button>
+        </form>
+        <p class="error-text" ng-show="taskForm.title.$dirty && taskForm.title.$invalid">
+            Task cannot be empty.
+        </p>
+
+        <!-- Filters -->
+        <div class="filters">
+            <button
+                ng-click="vm.setFilter('all')"
+                ng-class="{ active: vm.isFilterActive('all') }">
+                All
+            </button>
+            <button
+                ng-click="vm.setFilter('active')"
+                ng-class="{ active: vm.isFilterActive('active') }">
+                Active
+            </button>
+            <button
+                ng-click="vm.setFilter('completed')"
+                ng-class="{ active: vm.isFilterActive('completed') }">
+                Completed
+            </button>
+        </div>
+
+        <!-- Task list -->
+        <ul class="task-list">
+            <li ng-repeat="task in vm.filteredTasks() track by task.id">
+                <input
+                    type="checkbox"
+                    ng-model="task.completed"
+                    ng-change="vm.toggleComplete(task)">
+                <span class="task-title" ng-class="{ completed: task.completed }">
+                    {{ task.title }}
+                </span>
+                <button class="remove-btn" ng-click="vm.removeTask(task)">
+                    Remove
+                </button>
+            </li>
+        </ul>
+
+        <p class="empty-state" ng-if="vm.filteredTasks().length === 0">
+            No tasks to show.
+        </p>
+
+        <p><small>{{ vm.remainingCount() }} task(s) remaining</small></p>
+
+    </div>
+
+    <script src="app.module.js"></script>
+    <script src="task-storage.service.js"></script>
+    <script src="task-list.controller.js"></script>
+</body>
+</html>
